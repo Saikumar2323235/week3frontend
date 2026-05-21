@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cricket Players API</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#081c15,#1b4332,#2d6a4f);
+  color:white;
+  padding:30px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:20px;
+  color:#b7e4c7;
+}
+
+.search-box{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:25px;
+}
+
+input{
+  width:300px;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  outline:none;
+}
+
+button{
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  background:#95d5b2;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#52b788;
+}
+
+#message{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:white;
+  color:#222;
+  padding:20px;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.4);
+}
+
+.card img{
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid #52b788;
+  margin-bottom:15px;
+}
+
+.card h2{
+  color:#1b4332;
+  margin-bottom:10px;
+}
+
+.card p{
+  margin:7px 0;
+  font-size:15px;
+}
+
+.stats{
+  background:#e9f5ec;
+  padding:10px;
+  border-radius:10px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏏 Cricket Players API Project</h1>
+
+<div class="search-box">
+  <input type="text" id="playerName" placeholder="Search player ex: Virat Kohli">
+  <button onclick="getPlayer()">Search</button>
+</div>
+
+<p id="message"></p>
+
+<div class="cards" id="cards"></div>
+
+<script>
+async function getPlayer(){
+
+  var name = document.getElementById("playerName").value;
+  var cards = document.getElementById("cards");
+  var message = document.getElementById("message");
+
+  cards.innerHTML = "";
+  message.innerHTML = "";
+
+  if(name == ""){
+    message.innerHTML = "Please enter player name";
+    return;
+  }
+
+  message.innerHTML = "Loading player details...";
+
+  var url = `https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=${name}`;
+
+  try{
+    var response = await fetch(url);
+    var data = await response.json();
+
+    message.innerHTML = "";
+
+    if(data.player == null){
+      message.innerHTML = "No player found. Try another name.";
+      return;
+    }
+
+    data.player.forEach(function(player){
+
+      var img = player.strThumb || 
+      "https://via.placeholder.com/130?text=No+Image";
+
+      cards.innerHTML += `
+        <div class="card">
+          <img src="${img}" alt="Player Image">
+
+          <h2>${player.strPlayer || "Not Available"}</h2>
+
+          <p><b>Sport:</b> ${player.strSport || "Not Available"}</p>
+          <p><b>Team:</b> ${player.strTeam || "Not Available"}</p>
+          <p><b>Country:</b> ${player.strNationality || "Not Available"}</p>
+          <p><b>DOB:</b> ${player.dateBorn || "Not Available"}</p>
+
+          <div class="stats">
+            <p><b>Status:</b> ${player.strStatus || "Not Available"}</p>
+          </div>
+        </div>
+      `;
+    });
+
+  }
+  catch(error){
+    message.innerHTML = "API error or internet problem.";
+  }
+}
+</script>
+
+</body>
+</html>
